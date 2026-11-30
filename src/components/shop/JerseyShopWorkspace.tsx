@@ -661,571 +661,125 @@ export function JerseyShopWorkspace() {
             </h1>
           </Link>
 
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-pinkteam-magenta text-white font-mono font-bold text-xs sm:text-sm shadow border border-white/20 shrink-0">
-            ฿285
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-zinc-900/90 text-pink-200 font-display font-semibold text-xs sm:text-sm shadow border border-white/20 shrink-0">
+            ปิดรับออเดอร์แล้ว
           </span>
         </div>
       </header>
 
-      {/* ================= LOCKED PREVIEW + MOVABLE 4-SECTION ORDER SHEET ================= */}
+      {/* ================= LOCKED PREVIEW + ORDER CLOSED & STATUS LOOKUP ================= */}
       <main className="flex-1 min-h-0 w-full max-w-7xl mx-auto px-2.5 sm:px-6 pb-2.5 sm:pb-5 flex flex-col lg:grid lg:grid-cols-12 lg:gap-6">
         {/* LOCKED JERSEY PREVIEW */}
         <div className="shrink-0 mb-2.5 lg:mb-0 lg:col-span-5">{previewCard}</div>
 
-        {/* MOVABLE 4-SECTION FORM SHEET */}
-        <form
-          onSubmit={handleSubmit}
-          className="flex-1 min-h-0 lg:col-span-7 bg-pinkteam-paper rounded-2xl sm:rounded-3xl shadow-[0_-10px_30px_rgba(31,18,22,0.22)] flex flex-col overflow-hidden"
-        >
-          {/* 4-Section Switcher Bar */}
-          <div className="shrink-0 px-3 sm:px-5 pt-3 pb-2.5 border-b border-black/8 bg-white/70">
-            <div className="relative grid grid-cols-4 rounded-xl bg-pinkteam-raised p-1">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/4)] rounded-lg bg-pinkteam-magenta shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                style={{ transform: `translate3d(${activeSection * 100}%, 0, 0)` }}
-              />
-              {FORM_SECTIONS.map((sec) => {
-                const isActive = activeSection === sec.id;
-                return (
-                  <button
-                    key={sec.id}
-                    type="button"
-                    onClick={() => {
-                      setFeedback(null);
-                      setActiveSection(sec.id);
-                    }}
-                    className={`relative z-10 py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-display font-medium text-center transition-colors duration-150 cursor-pointer truncate ${
-                      isActive ? 'text-white' : 'text-pinkteam-secondary hover:text-pinkteam-charcoal'
-                    }`}
-                  >
-                    {sec.short}
-                  </button>
-                );
-              })}
+        {/* ORDER CLOSED SHEET (WITH EMAIL STATUS LOOKUP) */}
+        <div className="flex-1 min-h-0 lg:col-span-7 bg-pinkteam-paper rounded-2xl sm:rounded-3xl shadow-[0_-10px_30px_rgba(31,18,22,0.22)] flex flex-col overflow-y-auto p-4 sm:p-6 space-y-4">
+          <div className="rounded-2xl bg-red-50 border border-red-200/80 p-4 sm:p-5 space-y-1.5">
+            <div className="inline-flex items-center gap-2 text-red-900 font-display font-semibold text-base sm:text-lg">
+              <span>ปิดรับออเดอร์สั่งจองเสื้อคณะสีชมพู 2569 แล้ว</span>
             </div>
-
-            {feedback && (
-              <div className="mt-2.5 motion-enter">
-                {feedback.type === 'success' ? (
-                  <SuccessBanner message={feedback.message} />
-                ) : (
-                  <ErrorState message={feedback.message} />
-                )}
-              </div>
-            )}
+            <p className="text-xs sm:text-sm text-red-800/90">
+              ขณะนี้ระบบปิดรับคำสั่งจองใหม่เรียบร้อยแล้ว สำหรับผู้ที่สั่งจองไว้แล้วสามารถกรอกอีเมลด้านล่างเพื่อตรวจสอบสถานะคำสั่งซื้อได้
+            </p>
           </div>
 
-          {/* Horizontal Sliding 4-Section Track */}
-          <div className="flex-1 min-h-0 overflow-hidden">
-            <div
-              className="h-full w-[400%] flex transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
-              style={{ transform: `translate3d(-${activeSection * 25}%, 0, 0)` }}
-            >
-              {/* SECTION 1: EMAIL & ORDER LOOKUP */}
-              <div className="w-1/4 shrink-0 h-full overflow-y-auto p-4 sm:p-6 space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display font-semibold text-base sm:text-lg text-pinkteam-charcoal flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-pinkteam-magenta" />
-                    <span>1. อีเมลผู้สั่งจอง &amp; เช็กสถานะ</span>
-                  </h2>
-                  {activeExisting && (
-                    <span className="px-2.5 py-1 rounded-full bg-pinkteam-blush text-pinkteam-magenta text-xs font-semibold">
-                      {activeExisting.status}
-                    </span>
-                  )}
-                </div>
-
-                <p className="text-xs text-pinkteam-secondary">
-                  กรอกอีเมลเพื่อเริ่มสั่งจอง หรือตรวจสอบ/แก้ไขคำสั่งซื้อเดิมที่เคยจองไว้
-                </p>
-
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      setEmailChecked(false);
-                    }}
-                    onBlur={() => {
-                      if (email.includes('@') && !emailChecked) handleLookupEmail();
-                    }}
-                    placeholder="กรอกอีเมล เช่น student@spk.ac.th"
-                    className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-black/15 bg-white text-sm"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleLookupEmail()}
-                    disabled={checkingEmail || !email.includes('@')}
-                    className="btn-animated min-h-[44px] px-4 py-2 rounded-xl editorial-raised hover:bg-black/5 text-pinkteam-charcoal text-sm font-medium inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                  >
-                    {checkingEmail ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Search className="w-4 h-4 text-pinkteam-muted" />
-                    )}
-                    <span>เช็กประวัติ</span>
-                  </button>
-                </div>
-
-                {existingOrders.length > 0 && (
-                  <div className="rounded-2xl editorial-panel p-4 space-y-2.5">
-                    <div className="text-xs text-pinkteam-secondary font-medium">
-                      พบคำสั่งซื้อเดิม {existingOrders.length} รายการ (แตะเพื่อแก้ไข หรือสั่งตัวใหม่เพิ่ม)
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {existingOrders.map((ord, idx) => (
-                        <button
-                          key={`${ord.name}-${ord.number}-${idx}`}
-                          type="button"
-                          onClick={() => applyOrderToForm(ord, idx)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
-                            selectedOrderIdx === idx && mode === 'edit'
-                              ? 'bg-pinkteam-magenta text-white'
-                              : 'editorial-raised text-pinkteam-charcoal hover:bg-black/5'
-                          }`}
-                        >
-                          ตัวที่ {idx + 1}: {ord.size} ({ord.name} #{ord.number})
-                        </button>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={startNewOrderWithSameEmail}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
-                          mode === 'new'
-                            ? 'bg-pinkteam-charcoal text-white'
-                            : 'editorial-raised text-pinkteam-charcoal hover:bg-black/5'
-                        }`}
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>สั่งตัวใหม่เพิ่ม</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* SECTION 2: CLASSROOM & STUDENT NUMBER (2 DIGITS + ก/ข ONLY) */}
-              <div className="w-1/4 shrink-0 h-full overflow-y-auto p-4 sm:p-6 space-y-4">
-                <h2 className="font-display font-semibold text-base sm:text-lg text-pinkteam-charcoal">
-                  2. ห้องเรียนและเลขที่
-                </h2>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label className="block text-xs font-medium text-pinkteam-secondary mb-1.5">
-                      ห้องเรียน / สังกัด
-                    </label>
-                    <select
-                      value={classroomType}
-                      onChange={(e) => setClassroomType(e.target.value)}
-                      className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-black/15 bg-white text-sm"
-                    >
-                      {ALL_ROOMS.map((room) => (
-                        <option key={room} value={room}>
-                          {room}
-                        </option>
-                      ))}
-                      <option value="OTHER_STUDENT">นักเรียนห้องอื่น (ระบุเอง)</option>
-                      <option value="คุณครู / บุคลากร">คุณครู / บุคลากร</option>
-                      <option value="บุคคลภายนอก">บุคคลภายนอก</option>
-                    </select>
-                  </div>
-
-                  {classroomType === 'OTHER_STUDENT' && (
-                    <div>
-                      <label className="block text-xs font-medium text-pinkteam-secondary mb-1.5">
-                        ระบุห้องเรียน (เช่น ม.4/12)
-                      </label>
-                      <input
-                        type="text"
-                        value={customClassroom}
-                        onChange={(e) => setCustomClassroom(e.target.value)}
-                        placeholder="เช่น ม.4/12"
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-black/15 bg-white text-sm"
-                      />
-                    </div>
-                  )}
-
-                  {needsStudentNumber && (
-                    <div>
-                      <label className="block text-xs font-medium text-pinkteam-secondary mb-1.5">
-                        เลขที่ (ตัวเลข 1-2 หลัก + ก หรือ ข เท่านั้น)
-                      </label>
-                      <input
-                        type="text"
-                        maxLength={3}
-                        value={studentNumber}
-                        onChange={(e) =>
-                          setStudentNumber(sanitizeStudentNumberInput(e.target.value))
-                        }
-                        placeholder="เช่น 1ก, 15ข (ห้ามใส่ A-Z)"
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-black/15 bg-white text-sm"
-                      />
-                      <p className="mt-1 text-[11px] text-pinkteam-magenta">
-                        บังคับใส่เลขที่ 1-2 หลัก ตามด้วยภาษาไทย ก หรือ ข เท่านั้น
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* SECTION 3: SCREEN NAME, 2-DIGIT NUMBER & SIZE */}
-              <div className="w-1/4 shrink-0 h-full overflow-y-auto p-4 sm:p-6 space-y-4">
-                <h2 className="font-display font-semibold text-base sm:text-lg text-pinkteam-charcoal">
-                  3. สกรีนหลังเสื้อและไซส์
-                </h2>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label className="block text-xs font-medium text-pinkteam-secondary mb-1.5">
-                      ชื่อสกรีนด้านหลัง (อังกฤษพิมพ์ใหญ่)
-                    </label>
-                    <input
-                      type="text"
-                      maxLength={20}
-                      value={screenName}
-                      onChange={(e) => setScreenName(e.target.value.toUpperCase())}
-                      placeholder="AYUTTHAYA"
-                      className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-black/15 bg-white text-sm font-mono uppercase"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-pinkteam-secondary mb-1.5">
-                      เบอร์สกรีน (สูงสุด 2 หลัก: 00–99)
-                    </label>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={2}
-                        value={screenNumber}
-                        onChange={(e) =>
-                          setScreenNumber(e.target.value.replace(/[^0-9]/g, '').slice(0, 2))
-                        }
-                        placeholder="69"
-                        className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-black/15 bg-white text-sm font-mono"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setScreenNumber(String(Math.floor(Math.random() * 99) + 1).padStart(2, '0'))
-                        }
-                        className="min-h-[44px] px-3.5 rounded-xl editorial-raised hover:bg-black/5 text-xs font-medium text-pinkteam-charcoal inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <Shuffle className="w-3.5 h-3.5" />
-                        <span>สุ่ม</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-2">
-                      <label className="text-xs font-medium text-pinkteam-secondary">
-                        เลือกไซส์เสื้อ
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => setShowSizeHelper((v) => !v)}
-                        aria-expanded={showSizeHelper}
-                        className={`btn-animated inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-xl text-xs font-display font-semibold border shadow-sm transition-[background-color,border-color,color,transform] duration-150 cursor-pointer active:scale-95 ${
-                          showSizeHelper
-                            ? 'bg-pinkteam-magenta text-white border-pinkteam-magenta'
-                            : 'bg-white text-pinkteam-magenta border-pinkteam-magenta/40 hover:bg-pinkteam-blush/40 hover:border-pinkteam-magenta'
-                        }`}
-                      >
-                        <Ruler className="w-3.5 h-3.5 shrink-0" />
-                        <span>{showSizeHelper ? 'ซ่อนตัวช่วยไซส์' : 'ช่วยคำนวณไซส์'}</span>
-                        <ChevronDown
-                          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                            showSizeHelper ? 'rotate-180' : ''
-                          }`}
-                        />
-                      </button>
-                    </div>
-                    <span className="text-xs font-semibold text-pinkteam-magenta tabular-nums">
-                      ไซส์ {selectedSpec.size} · อก {selectedSpec.chest} · ยาว {selectedSpec.length}
-                    </span>
-                  </div>
-
-                  {showSizeHelper && (
-                    <div className="motion-enter mb-3 rounded-2xl editorial-raised p-3 space-y-2.5 border border-pinkteam-magenta/20">
-                      <div className="grid grid-cols-3 gap-2">
-                        <div>
-                          <label className="block text-[11px] text-pinkteam-secondary mb-1">
-                            ส่วนสูง (ซม.)
-                          </label>
-                          <input
-                            type="number"
-                            min={120}
-                            max={220}
-                            value={helperHeight}
-                            onChange={(e) => setHelperHeight(e.target.value)}
-                            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-black/15 bg-white text-sm font-mono"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] text-pinkteam-secondary mb-1">
-                            น้ำหนัก (กก.)
-                          </label>
-                          <input
-                            type="number"
-                            min={25}
-                            max={180}
-                            value={helperWeight}
-                            onChange={(e) => setHelperWeight(e.target.value)}
-                            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-black/15 bg-white text-sm font-mono"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] text-pinkteam-secondary mb-1">
-                            ทรงที่ชอบ
-                          </label>
-                          <select
-                            value={helperFit}
-                            onChange={(e) =>
-                              setHelperFit(e.target.value as 'slim' | 'regular' | 'oversize')
-                            }
-                            className="w-full min-h-[36px] px-2 py-1 rounded-lg border border-black/15 bg-white text-xs"
-                          >
-                            <option value="slim">พอดีตัว</option>
-                            <option value="regular">ใส่สบาย</option>
-                            <option value="oversize">โอเวอร์ไซส์</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs text-pinkteam-charcoal">
-                          แนะนำไซส์{' '}
-                          <strong className="text-pinkteam-magenta text-sm">{recommendedSize}</strong>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setSize(recommendedSize)}
-                          className="px-3 py-1.5 rounded-lg bg-pinkteam-magenta hover:bg-pinkteam-deep text-white text-xs font-semibold cursor-pointer transition-colors"
-                        >
-                          ใช้ไซส์ {recommendedSize} เลย
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2">
-                    {SIZE_SPECS.map((spec) => {
-                      const active = spec.size === size;
-                      const isRecommended = showSizeHelper && spec.size === recommendedSize;
-                      return (
-                        <button
-                          key={spec.size}
-                          type="button"
-                          onClick={() => setSize(spec.size)}
-                          className={`relative py-2 px-1.5 rounded-xl text-center transition-[background-color,border-color,color] duration-150 cursor-pointer border ${
-                            active
-                              ? 'bg-pinkteam-magenta text-white border-pinkteam-magenta shadow-md'
-                              : isRecommended
-                                ? 'bg-pinkteam-blush/50 text-pinkteam-charcoal border-pinkteam-magenta ring-1 ring-pinkteam-magenta/40'
-                                : 'bg-white text-pinkteam-charcoal border-black/10 hover:border-pinkteam-magenta/50'
-                          }`}
-                        >
-                          <div className="font-display font-bold text-sm">{spec.size}</div>
-                          <div
-                            className={`text-[10px] tabular-nums ${
-                              active ? 'text-white/90' : 'text-pinkteam-muted'
-                            }`}
-                          >
-                            อก {spec.chest}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* SECTION 4: PROMPTPAY & SLIP UPLOAD */}
-              <div className="w-1/4 shrink-0 h-full overflow-y-auto p-4 sm:p-6 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-display font-semibold text-base sm:text-lg text-pinkteam-charcoal flex items-center gap-2">
-                    <QrCode className="w-4 h-4 text-pinkteam-magenta" />
-                    <span>4. ชำระเงิน PromptPay &amp; แนบสลิป</span>
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => setShowQrModal((v) => !v)}
-                    className="text-xs font-medium text-pinkteam-magenta hover:underline cursor-pointer"
-                  >
-                    {showQrModal ? 'ย่อ QR Code' : 'ขยาย QR Code'}
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                  <div className="md:col-span-5 flex flex-col items-center gap-2 rounded-2xl editorial-raised p-3.5">
-                    <img
-                      src="/assets/images/qr-code.png"
-                      alt="QR PromptPay น.ส. ภัททิยา เมืองวงษ์"
-                      className={`w-36 h-36 sm:w-40 sm:h-40 object-contain bg-white rounded-xl p-2 shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        showQrModal ? 'scale-110' : 'scale-100'
-                      }`}
-                    />
-                    <div className="text-center">
-                      <div className="text-xs font-semibold text-pinkteam-charcoal">
-                        น.ส. ภัททิยา เมืองวงษ์
-                      </div>
-                      <div className="text-[11px] text-pinkteam-secondary">
-                        ธนาคารกสิกรไทย · ยอดโอน ฿285
-                      </div>
-                    </div>
-                    <a
-                      href="/assets/images/qr-code.png"
-                      download="PromptPay_QR_Ayutthaya_2569.png"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-black/10 text-xs font-medium text-pinkteam-charcoal hover:bg-black/5"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>บันทึกรูป QR</span>
-                    </a>
-                  </div>
-
-                  <div className="md:col-span-7 space-y-3">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handleSlipChange}
-                      className="hidden"
-                    />
-                    {slipDataUrl || existingSlipUrl ? (
-                      <div className="rounded-2xl editorial-raised p-3 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          {slipDataUrl ? (
-                            <img
-                              src={slipDataUrl}
-                              alt="ตัวอย่างสลิป"
-                              className="w-12 h-14 rounded-lg object-cover border border-black/10 shrink-0"
-                            />
-                          ) : (
-                            <div className="w-12 h-14 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
-                              <CheckCircle2 className="w-5 h-5" />
-                            </div>
-                          )}
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold text-emerald-700">
-                              แนบสลิปเรียบร้อยแล้ว
-                            </div>
-                            <div className="text-xs text-pinkteam-secondary truncate">
-                              {slipFileName || 'สลิปในระบบ'}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            className="p-2 rounded-lg hover:bg-black/5 text-pinkteam-charcoal cursor-pointer"
-                            title="เปลี่ยนสลิป"
-                          >
-                            <RefreshCw className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSlipDataUrl(null);
-                              setSlipFileName(null);
-                              setExistingSlipUrl(null);
-                            }}
-                            className="p-2 rounded-lg hover:bg-red-50 text-red-600 cursor-pointer"
-                            title="ลบสลิป"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="w-full rounded-2xl border-2 border-dashed border-pinkteam-magenta/35 bg-pinkteam-blush/25 hover:bg-pinkteam-blush/45 p-5 text-center transition-colors cursor-pointer space-y-1.5"
-                      >
-                        <Upload className="w-6 h-6 text-pinkteam-magenta mx-auto" />
-                        <div className="text-sm font-semibold text-pinkteam-charcoal">
-                          แตะเพื่อแนบสลิปการโอนเงิน (฿285)
-                        </div>
-                        <div className="text-xs text-pinkteam-secondary">
-                          รองรับไฟล์ JPG, PNG, WEBP
-                        </div>
-                      </button>
-                    )}
-
-                    <div className="rounded-xl bg-pinkteam-charcoal text-white p-3 flex items-center justify-between gap-2 text-xs">
-                      <div className="truncate">
-                        <span className="text-white/70 block text-[10px]">สรุปรายการ</span>
-                        <span className="font-semibold">
-                          {resolvedClassroom}
-                          {needsStudentNumber && studentNumber ? ` (${studentNumber})` : ''} · ไซส์ {size} ·{' '}
-                          {(screenName || 'AYUTTHAYA').toUpperCase()} #{screenNumber || '69'}
-                        </span>
-                      </div>
-                      <span className="font-mono font-bold text-base text-pink-300 shrink-0">฿285</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          <div className="editorial-panel rounded-2xl p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display font-semibold text-base text-pinkteam-charcoal flex items-center gap-2">
+                <Mail className="w-4 h-4 text-pinkteam-magenta" />
+                <span>ตรวจสอบสถานะคำสั่งซื้อเดิม</span>
+              </h2>
+              {activeExisting && (
+                <span className="px-2.5 py-1 rounded-full bg-pinkteam-blush text-pinkteam-magenta text-xs font-semibold">
+                  {activeExisting.status}
+                </span>
+              )}
             </div>
-          </div>
 
-          {/* Sticky Bottom Navigation / Submit Bar inside the Sheet */}
-          <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-black/8 bg-white/85 flex items-center justify-between gap-2.5">
-            {activeSection > 0 ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setFeedback(null);
-                  setActiveSection((s) => Math.max(0, s - 1));
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setEmailChecked(false);
                 }}
-                className="min-h-[44px] px-4 rounded-xl editorial-raised hover:bg-black/5 text-pinkteam-charcoal text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer shrink-0"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>ย้อนกลับ</span>
-              </button>
-            ) : (
-              <div className="text-xs text-pinkteam-muted">ขั้นตอนที่ 1 จาก 4</div>
-            )}
-
-            {activeSection < FORM_SECTIONS.length - 1 ? (
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleLookupEmail();
+                  }
+                }}
+                placeholder="กรอกอีเมลที่ใช้สั่งจอง เช่น student@spk.ac.th"
+                className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-black/15 bg-white text-sm"
+              />
               <button
                 type="button"
-                onClick={handleNextSection}
-                className="btn-animated min-h-[44px] px-5 rounded-xl bg-pinkteam-magenta hover:bg-pinkteam-deep text-white font-display font-semibold text-sm inline-flex items-center gap-1.5 shadow cursor-pointer ml-auto"
+                onClick={() => handleLookupEmail()}
+                disabled={checkingEmail || !email.includes('@')}
+                className="btn-animated min-h-[44px] px-4 py-2 rounded-xl bg-pinkteam-magenta hover:bg-pinkteam-deep text-white text-sm font-medium inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
-                <span>ถัดไป</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            ) : (
-              <button
-                type="submit"
-                disabled={submitting}
-                className="btn-animated flex-1 sm:flex-none sm:min-w-[230px] min-h-[44px] px-5 rounded-xl bg-pinkteam-magenta hover:bg-pinkteam-deep text-white font-display font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-lg cursor-pointer disabled:opacity-60 ml-auto"
-              >
-                {submitting ? (
+                {checkingEmail ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
-                  <CheckCircle2 className="w-4 h-4" />
+                  <Search className="w-4 h-4" />
                 )}
-                <span>
-                  {submitting
-                    ? 'กำลังบันทึกคำสั่งจอง...'
-                    : mode === 'edit'
-                      ? 'บันทึกการแก้ไขข้อมูล'
-                      : 'ยืนยันการสั่งจองและส่งสลิป'}
-                </span>
+                <span>เช็กสถานะ</span>
               </button>
+            </div>
+
+            {emailChecked && existingOrders.length === 0 && (
+              <p className="text-xs text-pinkteam-secondary">
+                ไม่พบประวัติการสั่งจองสำหรับอีเมลนี้
+              </p>
+            )}
+
+            {existingOrders.length > 0 && (
+              <div className="pt-2 border-t border-black/5 space-y-2.5 motion-enter">
+                <div className="text-xs text-pinkteam-secondary font-medium">
+                  พบคำสั่งซื้อ {existingOrders.length} รายการ (แตะเพื่อดูตัวอย่างบนเสื้อ)
+                </div>
+                <div className="space-y-2">
+                  {existingOrders.map((ord, idx) => (
+                    <button
+                      key={`${ord.name}-${ord.number}-${idx}`}
+                      type="button"
+                      onClick={() => applyOrderToForm(ord, idx)}
+                      className={`w-full text-left p-3 rounded-xl border transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                        selectedOrderIdx === idx
+                          ? 'bg-pinkteam-blush/50 border-pinkteam-magenta'
+                          : 'bg-white border-black/10 hover:border-pinkteam-magenta/40'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-pinkteam-charcoal truncate">
+                          ตัวที่ {idx + 1}: ไซส์ {ord.size} · {ord.name} #{ord.number}
+                        </div>
+                        <div className="text-xs text-pinkteam-secondary truncate">
+                          {ord.classroom}
+                          {ord.studentNumber ? ` · เลขที่ ${ord.studentNumber}` : ''}
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-pinkteam-magenta/10 text-pinkteam-magenta text-xs font-semibold shrink-0">
+                        {ord.status}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
-        </form>
+
+          <div className="pt-1">
+            <Link
+              href="/"
+              className="btn-animated inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl editorial-raised hover:bg-black/5 text-pinkteam-charcoal text-sm font-medium"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>กลับหน้าหลักคณะสีชมพู</span>
+            </Link>
+          </div>
+        </div>
       </main>
     </div>
   );

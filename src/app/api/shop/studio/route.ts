@@ -69,93 +69,9 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST(req: NextRequest) {
-  const limit = checkRateLimit(`shop-studio-post:${getClientIp(req)}`, 15, 60_000);
-  if (!limit.allowed) {
-    return NextResponse.json(
-      { error: `ส่งคำขอเร็วเกินไป กรุณารอ ${limit.retryAfterSec} วินาที` },
-      { status: 429 }
-    );
-  }
-
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' }, { status: 400 });
-  }
-
-  const parsed = submitStudioSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || 'กรุณากรอกข้อมูลให้ครบถ้วน' },
-      { status: 400 }
-    );
-  }
-
-  const nowTs = Date.now();
-  const payload = {
-    email: parsed.data.email.toLowerCase(),
-    productTitle: 'เสื้อแข่งขันทีมสีชมพู 2026',
-    studentNumber: parsed.data.studentNumber || '',
-    name: parsed.data.name.toUpperCase(),
-    number: parsed.data.number,
-    classroom: parsed.data.classroom,
-    size: parsed.data.size,
-    price: 285,
-    timestamp: nowTs,
-    status:
-      parsed.data.mode === 'new'
-        ? parsed.data.slipImage
-          ? 'รอตรวจสอบสลิป'
-          : 'รอชำระเงิน'
-        : parsed.data.status || 'รอตรวจสอบสลิป',
-    isNewOrder: parsed.data.mode === 'new',
-    action: parsed.data.action,
-    mode: parsed.data.mode,
-    slipImage: parsed.data.slipImage || null,
-    slipUrl: parsed.data.slipUrl || null,
-    slipFileName: parsed.data.slipFileName || null,
-    slipUploadedAt: parsed.data.slipUploadedAt || (parsed.data.slipImage ? nowTs : null),
-  };
-
-  try {
-    const resp = await fetch(getJerseyGasUrl(), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(25000),
-    });
-    const text = await resp.text().catch(() => '');
-    let gasResult: { status?: string; message?: string } | null = null;
-    try {
-      gasResult = text ? JSON.parse(text) : null;
-    } catch {
-      gasResult = null;
-    }
-
-    if (!resp.ok || gasResult?.status === 'error') {
-      return NextResponse.json(
-        {
-          error:
-            gasResult?.message ||
-            'ไม่สามารถบันทึกข้อมูลเข้า Google Sheets ได้ กรุณาลองใหม่อีกครั้ง',
-        },
-        { status: 502 }
-      );
-    }
-
-    return NextResponse.json({
-      ok: true,
-      message:
-        parsed.data.mode === 'edit'
-          ? 'บันทึกการแก้ไขข้อมูลสั่งจองเรียบร้อยแล้ว'
-          : `สั่งจองเสื้อไซส์ ${payload.size} (${payload.name} #${payload.number}) เรียบร้อยแล้ว`,
-    });
-  } catch {
-    return NextResponse.json(
-      { error: 'ไม่สามารถเชื่อมต่อระบบบันทึกคำสั่งซื้อได้ กรุณาลองใหม่อีกครั้ง' },
-      { status: 502 }
-    );
-  }
+export async function POST() {
+  return NextResponse.json(
+    { error: 'ปิดรับออเดอร์สั่งจองเสื้อคณะสีชมพู 2569 แล้ว' },
+    { status: 403 }
+  );
 }

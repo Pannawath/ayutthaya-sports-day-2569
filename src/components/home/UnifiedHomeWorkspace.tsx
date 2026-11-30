@@ -167,9 +167,14 @@ function JerseyCardInner() {
           className="absolute top-0 -left-[4.74%] w-[117.98%] max-w-none h-auto pointer-events-none"
         />
         <div className="relative z-10 w-full flex items-center justify-between gap-3">
-          <span className="font-display font-bold text-3xl min-[390px]:text-4xl sm:text-[42px] leading-none text-white figma-text-shadow">
-            สั่งจองเสื้อ
-          </span>
+          <div>
+            <span className="inline-block mb-1 px-2.5 py-0.5 rounded-full bg-red-500/90 text-white text-[11px] font-medium">
+              ปิดรับออเดอร์แล้ว
+            </span>
+            <span className="block font-display font-bold text-3xl min-[390px]:text-4xl sm:text-[42px] leading-none text-white figma-text-shadow">
+              สั่งจองเสื้อ
+            </span>
+          </div>
           <span className="w-9 h-9 min-[390px]:w-10 min-[390px]:h-10 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white transition-colors duration-200 group-hover:bg-pinkteam-magenta group-active:scale-95">
             <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
           </span>

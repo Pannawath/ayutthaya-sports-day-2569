@@ -54,70 +54,9 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ orders });
 }
 
-export async function POST(req: NextRequest) {
-  const limit = checkRateLimit(`shop:${getClientIp(req)}`, 25, 60_000);
-  if (!limit.allowed) {
-    return NextResponse.json(
-      { error: `ส่งคำขอเร็วเกินไป กรุณารอ ${limit.retryAfterSec} วินาที` },
-      { status: 429 }
-    );
-  }
-
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' }, { status: 400 });
-  }
-
-  const parsed = createOrderSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || 'ข้อมูลสั่งจองไม่ครบถ้วน' },
-      { status: 400 }
-    );
-  }
-
-  const dbCheck = requireSupabaseAdmin();
-  if ('errorResponse' in dbCheck) return dbCheck.errorResponse;
-
-  const client = createLiveStoreClient();
-  const order: LiveJerseyOrderRow = {
-    id: randomUUID(),
-    student_code: parsed.data.studentCode || null,
-    full_name: parsed.data.fullName,
-    email: parsed.data.email.toLowerCase(),
-    class_room: parsed.data.classRoom,
-    number_label: parsed.data.numberLabel,
-    screen_name: parsed.data.screenName.toUpperCase(),
-    screen_number: parsed.data.screenNumber,
-    size: parsed.data.size,
-    quantity: parsed.data.quantity,
-    status: 'รอชำระเงิน',
-    created_at: new Date().toISOString(),
-  };
-
-  const { error } = await client.from('jersey_orders').insert({ ...order } as Record<string, unknown>);
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-
-  await writeAuditLog({
-    action: 'CREATE_JERSEY_ORDER',
-    entityType: 'jersey_orders',
-    entityId: order.id,
-    metadata: {
-      fullName: order.full_name,
-      size: order.size,
-      quantity: order.quantity,
-    },
-  });
-
+export async function POST() {
   return NextResponse.json(
-    {
-      order,
-      message: `บันทึกคำสั่งจองเสื้อไซส์ ${order.size} (${order.screen_name} #${order.screen_number}) เรียบร้อยแล้ว`,
-    },
-    { status: 201 }
+    { error: 'ปิดรับออเดอร์สั่งจองเสื้อคณะสีชมพู 2569 แล้ว' },
+    { status: 403 }
   );
 }
